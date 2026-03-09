@@ -90,10 +90,17 @@ async function get_block_height_of_db() {
   return res.rows[0].max_block_height
 }
 
-app.get('/v1/bitmap/block_height', (request, response) => response.send(get_block_height_of_db()))
+app.get('/v1/bitmap/block_height', async (_request, response) => {
+  let block_height = await get_block_height_of_db()
+  response.send(block_height == null ? '' : String(block_height))
+})
 
 app.get('/v1/bitmap/get_hash_of_all_activity', async (request, response) => {
-  let block_height = request.params.block_height
+  let block_height = parseInt(request.query.block_height, 10)
+  if (Number.isNaN(block_height)) {
+    response.status(400).send({ error: 'block_height is required', result: null })
+    return
+  }
 
   let current_block_height = await get_block_height_of_db()
   if (block_height > current_block_height) {

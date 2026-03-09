@@ -24,6 +24,7 @@ if init_env:
   API_HOST="127.0.0.1"
   API_PORT="8001"
   API_TRUSTED_PROXY_CNT="0"
+  DB_READER_API_URL="http://127.0.0.1:11030/"
   BITMAP_API_KEY=""
   print("Initialising .env file")
   print("leave blank to use default values")
@@ -40,6 +41,7 @@ if init_env:
     DB_PORT = env.get("DB_PORT") or "5432"
     DB_DATABASE = env.get("DB_DATABASE") or "postgres"
     DB_PASSWD = env.get("DB_PASSWD")
+    DB_READER_API_URL = env.get("DB_READER_API_URL") or "http://127.0.0.1:11030/"
   else:
     res = input("Bitmap Postgres DB username (Default: postgres): ")
     if res != '':
@@ -70,6 +72,9 @@ if init_env:
   res = input("API trusted proxy count (Default: 0) if there are known proxies such as nginx in front of API, set this to the number of proxies: ")
   if res != '':
     API_TRUSTED_PROXY_CNT = res
+  res = input("DB reader API URL (Default: http://127.0.0.1:11030/): ")
+  if res != '':
+    DB_READER_API_URL = res
   res = stdiomask.getpass("Bitmap API key (leave blank to disable auth): ")
   if res != '':
     BITMAP_API_KEY = res
@@ -84,5 +89,6 @@ if init_env:
   f.write("API_HOST=\"" + API_HOST + "\"\n")
   f.write("API_PORT=\"" + API_PORT + "\"\n")
   f.write("API_TRUSTED_PROXY_CNT=\"" + API_TRUSTED_PROXY_CNT + "\"\n")
+  f.write("DB_READER_API_URL=\"" + DB_READER_API_URL + "\"\n")
   f.write("BITMAP_API_KEY=\"" + BITMAP_API_KEY + "\"\n")
   f.close()

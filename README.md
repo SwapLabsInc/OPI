@@ -210,6 +210,23 @@ node api.js;
 
 Set `BITMAP_API_KEY` in `modules/bitmap_api/.env` to require either an `x-api-key` header or `Authorization: Bearer <key>` on all bitmap API routes. `GET /healthz` remains unauthenticated for service checks.
 
+Bitmap API endpoints:
+
+- `GET /v1/bitmap/status`
+  - returns `current_block_height`, `safe_block_height`, `ord_block_height`, `sync_lag`, and `indexer_version`
+- `GET /v1/bitmap/list?cursor_block_height=0&cursor_bitmap_number=-1&limit=1000`
+  - returns a paginated bitmap export ordered by `(block_height, bitmap_number)`
+  - rows include `inscription_id`, `inscription_number`, `bitmap_number`, `block_height`, and `safe_block_height`
+  - response includes `next_cursor` and `has_more`
+- `GET /v1/bitmap/get_hash_of_all_activity?block_height=<height>`
+- `GET /v1/bitmap/get_hash_of_all_bitmaps`
+
+Pagination notes:
+
+- default page size: `1000`
+- maximum page size: `1000`
+- `safe_block_height` is derived with a fixed `2`-confirmation window
+
 **SNS Indexer**
 ```bash
 cd modules/sns_index;

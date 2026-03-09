@@ -25,6 +25,7 @@ const api_host = process.env.API_HOST || '127.0.0.1'
 const rate_limit_enabled = process.env.RATE_LIMIT_ENABLE || 'false'
 const rate_limit_window_ms = process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000
 const rate_limit_max = process.env.RATE_LIMIT_MAX || 100
+const bitmap_api_key = (process.env.BITMAP_API_KEY || '').trim()
 
 var app = express();
 app.set('trust proxy', parseInt(process.env.API_TRUSTED_PROXY_CNT || "0"))
@@ -44,6 +45,42 @@ if (rate_limit_enabled === 'true') {
   })
   // Apply the delay middleware to all requests.
   app.use(limiter);
+}
+
+function api_keys_match(expected_api_key, supplied_api_key) {
+  if (!supplied_api_key) return false
+
+  const expected_buffer = Buffer.from(expected_api_key)
+  const supplied_buffer = Buffer.from(supplied_api_key)
+  if (expected_buffer.length !== supplied_buffer.length) return false
+
+  return crypto.timingSafeEqual(expected_buffer, supplied_buffer)
+}
+
+function get_supplied_api_key(request) {
+  const header_api_key = request.get('x-api-key')
+  if (header_api_key) return header_api_key.trim()
+
+  const auth_header = request.get('authorization')
+  if (auth_header && auth_header.startsWith('Bearer ')) {
+    return auth_header.slice('Bearer '.length).trim()
+  }
+
+  return null
+}
+
+app.get('/healthz', (_request, response) => response.send({ ok: true }))
+
+if (bitmap_api_key.length > 0) {
+  app.use((request, response, next) => {
+    const supplied_api_key = get_supplied_api_key(request)
+    if (!api_keys_match(bitmap_api_key, supplied_api_key)) {
+      response.status(401).send({ error: 'unauthorized', result: null })
+      return
+    }
+
+    next()
+  })
 }
 
 app.get('/v1/bitmap/ip', (request, response) => response.send(request.ip))

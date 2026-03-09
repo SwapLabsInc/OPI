@@ -208,6 +208,8 @@ cd modules/bitmap_api;
 node api.js;
 ```
 
+Set `BITMAP_API_KEY` in `modules/bitmap_api/.env` to require either an `x-api-key` header or `Authorization: Bearer <key>` on all bitmap API routes. `GET /healthz` remains unauthenticated for service checks.
+
 **SNS Indexer**
 ```bash
 cd modules/sns_index;
